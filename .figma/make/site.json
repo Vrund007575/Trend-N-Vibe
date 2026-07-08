@@ -1,0 +1,10 @@
+{
+  "description": "Offers a trendy clothing shopping experience tailored for Gen Z with stylish apparel and easy browsing to match their unique vibe and fashion needs.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
