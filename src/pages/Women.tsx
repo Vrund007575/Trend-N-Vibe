@@ -1,20 +1,23 @@
 import type { CartItem } from '../App'
 import { products } from '../data/products'
 import { useState } from 'react'
+import ProductDetailModal from '../components/ProductDetailModal'
 
 interface Props { addToCart: (item: Omit<CartItem, 'qty'>) => void }
 
 export default function Women({ addToCart }: Props) {
   const women = products.filter(p => p.category === 'women')
   const [selectedSize, setSelectedSize] = useState<Record<number, string>>({})
+  const [selectedProduct, setSelectedProduct] = useState<typeof women[0] | null>(null)
 
   return (
+    <>
     <section id="women" style={{ marginTop: 40, marginBottom: 40 }}>
       <h3 style={{ fontFamily: "'Anton', sans-serif", fontSize: 22, color: '#f5f5f5', textTransform: 'uppercase', marginBottom: 16 }}>Women</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
         {women.map(p => (
           <div key={p.id} style={{ backgroundColor: '#0e0e0e', overflow: 'hidden' }}>
-            <div style={{ aspectRatio: '5/6', backgroundColor: '#1a1a1a', position: 'relative', overflow: 'hidden' }}>
+            <div style={{ aspectRatio: '5/6', backgroundColor: '#1a1a1a', position: 'relative', overflow: 'hidden', cursor: 'pointer' }} onClick={() => setSelectedProduct(p)}>
               <img src={p.img} alt={p.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               <div style={{ position: 'absolute', left: 8, bottom: 8, background: 'rgba(0,0,0,0.6)', color: '#fff', padding: '6px 8px', fontFamily: "'Barlow Condensed', sans-serif", fontSize: 12, textTransform: 'uppercase', letterSpacing: 1, borderRadius: 4 }}>{p.name}</div>
             </div>
@@ -34,5 +37,7 @@ export default function Women({ addToCart }: Props) {
         ))}
       </div>
     </section>
+    <ProductDetailModal product={selectedProduct} onClose={() => setSelectedProduct(null)} addToCart={addToCart} />
+    </>
   )
 }

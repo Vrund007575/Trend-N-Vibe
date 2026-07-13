@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CartItem } from '../App'
+import ProductDetailModal from './ProductDetailModal'
 
 interface Props {
   addToCart: (item: Omit<CartItem, 'qty'>) => void
@@ -8,13 +9,13 @@ interface Props {
 
 // Prices converted to Indian Rupee (approx. 1 USD = 83 INR)
 const products = [
-  { id: 1, name: 'Phantom Cargo Pants', price: 7387, originalPrice: 9960, badge: 'Bestseller', img: 'https://images.unsplash.com/photo-1574427797991-b086946fa9e7?w=600&h=720&fit=crop&auto=format', alt: 'Cargo pants street fashion', sizes: ['XS', 'S', 'M', 'L', 'XL'] },
-  { id: 2, name: 'Eclipse Oversized Tee', price: 3735, originalPrice: null, badge: 'New', img: 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?w=600&h=720&fit=crop&auto=format', alt: 'Oversized hoodie urban', sizes: ['XS', 'S', 'M', 'L'] },
-  { id: 3, name: 'Rebel Bomber Jacket', price: 12367, originalPrice: 16600, badge: 'Limited', img: 'https://images.unsplash.com/photo-1507553532144-b9df5e38c8d1?w=600&h=720&fit=crop&auto=format', alt: 'Bomber jacket couple', sizes: ['S', 'M', 'L', 'XL'] },
-  { id: 4, name: 'Signal Crop Hoodie', price: 6225, originalPrice: null, badge: '', img: 'https://images.unsplash.com/photo-1578632292335-df3abbb0d586?w=600&h=720&fit=crop&auto=format', alt: 'Woman in park streetwear', sizes: ['XS', 'S', 'M', 'L'] },
+  { id: 1, name: 'Phantom Cargo Pants', price: 7387, originalPrice: 9960, badge: 'Bestseller', img: 'https://images.unsplash.com/photo-1574427797991-b086946fa9e7?w=600&h=720&fit=crop&auto=format', alt: 'Cargo pants street fashion', sizes: ['XS', 'S', 'M', 'L', 'XL'], description: 'Ultra-versatile cargo pants with multiple pockets for a streetwear look. Built for comfort, durability, and everyday styling.' },
+  { id: 2, name: 'Eclipse Oversized Tee', price: 3735, originalPrice: null, badge: 'New', img: 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?w=600&h=720&fit=crop&auto=format', alt: 'Oversized hoodie urban', sizes: ['XS', 'S', 'M', 'L'], description: 'A relaxed oversized tee made for effortless layering. The soft cotton blend keeps it breathable and easy to style.' },
+  { id: 3, name: 'Rebel Bomber Jacket', price: 12367, originalPrice: 16600, badge: 'Limited', img: 'https://images.unsplash.com/photo-1507553532144-b9df5e38c8d1?w=600&h=720&fit=crop&auto=format', alt: 'Bomber jacket couple', sizes: ['S', 'M', 'L', 'XL'], description: 'A statement bomber jacket with a polished silhouette and premium finish. Great for cool evenings and elevated casual outfits.' },
+  { id: 4, name: 'Signal Crop Hoodie', price: 6225, originalPrice: null, badge: '', img: 'https://images.unsplash.com/photo-1578632292335-df3abbb0d586?w=600&h=720&fit=crop&auto=format', alt: 'Woman in park streetwear', sizes: ['XS', 'S', 'M', 'L'], description: 'A trendy cropped hoodie with a cozy fleece interior and flattering fit. Pair it with high-waisted bottoms for a chic look.' },
 ]
 
-function ProductCard({ product, addToCart }: { product: typeof products[0]; addToCart: Props['addToCart'] }) {
+function ProductCard({ product, addToCart, onSelectProduct }: { product: typeof products[0]; addToCart: Props['addToCart']; onSelectProduct: (product: typeof products[0]) => void }) {
   const [selectedSize, setSelectedSize] = useState('')
   const [added, setAdded] = useState(false)
 
@@ -37,7 +38,10 @@ function ProductCard({ product, addToCart }: { product: typeof products[0]; addT
       }}
     >
       {/* Image */}
-      <div style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#1a1a1a', aspectRatio: '5/6' }}>
+      <div
+        onClick={() => onSelectProduct(product)}
+        style={{ position: 'relative', overflow: 'hidden', backgroundColor: '#1a1a1a', aspectRatio: '5/6', cursor: 'pointer' }}
+      >
         <img className="prod-img" src={product.img} alt={product.alt} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease', display: 'block' }} />
         {product.badge && (
           <div style={{ position: 'absolute', top: 14, left: 14, padding: '3px 10px', background: product.badge === 'Limited' ? '#ff2d78' : product.badge === 'Bestseller' ? '#c8ff00' : '#f5f5f5', color: '#080808', fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase' }}>{product.badge}</div>
@@ -83,7 +87,10 @@ function ProductCard({ product, addToCart }: { product: typeof products[0]; addT
 }
 
 export default function FeaturedProducts({ addToCart, onNavigate }: Props) {
+  const [selectedProduct, setSelectedProduct] = useState<typeof products[0] | null>(null)
+
   return (
+    <>
     <section id="products" style={{ padding: '80px 24px', maxWidth: 1400, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40 }}>
         <div>
@@ -94,8 +101,15 @@ export default function FeaturedProducts({ addToCart, onNavigate }: Props) {
       </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
-        {products.map(p => <ProductCard key={p.id} product={p} addToCart={addToCart} />)}
+        {products.map(p => <ProductCard key={p.id} product={p} addToCart={addToCart} onSelectProduct={setSelectedProduct} />)}
       </div>
     </section>
+
+    <ProductDetailModal
+      product={selectedProduct}
+      onClose={() => setSelectedProduct(null)}
+      addToCart={addToCart}
+    />
+    </>
   )
 }
